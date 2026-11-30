@@ -25,7 +25,7 @@ if(!$conn_hub) {
  
     
 $query0="with registrazioni as (
-	select at2.descr_orario, 
+	select distinct at2.descr_orario, 
 	spe.id_percorso, spe.descrizione,
 	spe.desc_tipo as descr_servizio, 
 	totem.verify_daily_frequency(
@@ -47,7 +47,11 @@ $query0="with registrazioni as (
 	left join raccolta.anagr_turni at2 on at2.id_turno = spe.id_turno
 	left join servizi.registrazioni r on spe.id_percorso = r.id_percorso
 		and  datalav = to_date($1, 'DD/MM/YYYY')
-	left join totem.v_personale_ekovision_step1 vpes on vpes.matricola = lpad(r.codice, 5,'0')
+	left join totem.badge_provvisori bp 
+	on r.codice::numeric = bp.badge and r.datalav between bp.da_data_badge and bp.a_data_badge 
+	left join totem.v_personale_ekovision_step1 vpes 
+	on r.codice::numeric = vpes.codice_badge::numeric
+	or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)left join totem.mezzi_infopm mi on trim(mi.sportello) = trim(lpad(r.sportello,5,'0')) 
 	where to_date($1, 'DD/MM/YYYY') 
 		between spe.data_inizio_validita 
 		and (spe.data_fine_validita - interval '1' day)
