@@ -1,8 +1,12 @@
 <?php
 // a questo punto cerco l'utente 
-  $query_op = "select concat(COGNOME, ' ', NOME) as op, matricola::int
+  $data_oggi = date('Ymd');
+
+  $query_op = "select concat(COGNOME, ' ', NOME) as op, vpes.matricola::int
 from totem.v_personale_ekovision_step1 vpes 
-where vpes.codice_badge = $1";
+left join totem.badge_provvisori bp on lpad(bp.matricola::text, 5, '0') = vpes.matricola 
+where vpes.codice_badge = $1 or 
+(bp.badge = $1 and to_date($2, 'YYYYMMDD') between bp.da_data_badge and bp.a_data_badge)";
 
 $result = pg_prepare($conn_hub, "query_op", $query_op);
 
@@ -13,7 +17,7 @@ if (!pg_last_error($conn_hub)){
     #$res_ok= $res_ok+1;
 }
 //echo "Sono qua 2";
-$result = pg_execute($conn_hub, "query_op", array($consuntivatore));  
+$result = pg_execute($conn_hub, "query_op", array($consuntivatore, $data_oggi));  
 if (!pg_last_error($conn_hub)){
     #$res_ok=0;
 } else {
