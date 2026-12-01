@@ -220,7 +220,7 @@ function closeToast() {
                 <div class="col-4">
                     <!--label for="exampleInputEmail1" class="form-label">Matricola (Badge = <?php echo $consuntivatore; ?>) <?php echo $op; ?></label-->
                     <label for="consuntivatore">Matricola </label>
-                    <input type="text" class="form-control" id="consuntivatore" readonly value="<?php echo $matricola; ?>"  >
+                    <input type="text" class="form-control" id="matricola" readonly value="<?php echo $matricola; ?>"  >
                 </div>
             </div>
         </div>
@@ -513,7 +513,7 @@ $("#btn_salva").on("click", function () {
 
     let cod_percorso = $("#cod_percorso").val().trim();
     let datalav = $("#datalav").val().trim();
-    let consuntivatore = $("#consuntivatore").val().trim();
+    let consuntivatore = $("#matricola").val().trim();
     let badge = $("#badge").val().trim();
     let mansione = $("input[name='mansione']:checked").val() || "";
 

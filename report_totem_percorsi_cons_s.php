@@ -163,17 +163,17 @@ $consuntivatore= $_POST['consuntivatore'];
 if (str_starts_with($consuntivatore, 'UT')){
   //echo 'Inizia con UT';
   $id_uo = str_replace('UT', '', $consuntivatore);
+  $matricola=$consuntivatore;
 } else {
   //echo 'Non inizia con UT';
   $id_uo = $_POST['id_uo'];
-
   
   include('selezione_operatore.php');
 
 
-while($r = pg_fetch_assoc($result)) {
+/*while($r = pg_fetch_assoc($result)) {
   $op =  $r['op'];
-}
+}*/
  
 
 
@@ -199,7 +199,7 @@ while($r = pg_fetch_assoc($result)) {
         <small>Data: <?php echo $datalav;?></small>
         <?php 
         if ($op){
-          echo '<small>Operatore '.$consuntivatore . ' ('.$op.')</small>'; 
+          echo '<small>Operatore  badge '.$consuntivatore . ' MATR '.$matricola .' ('.$op.')</small>'; 
         } else{
           echo ' <small>Sono su backoffice come '.$consuntivatore.'</small> ';
           if ($_SESSION['test']==1) {
@@ -226,6 +226,9 @@ while($r = pg_fetch_assoc($result)) {
                   
                   var consuntivatore=$('#consuntivatore').val();
                   console.log(consuntivatore);
+                  
+                  var matricola=$('#matricola').val();
+                  console.log(matricola);
                   
                   var selectedRows = getRowSelections();
                   console.log(selectedRows);
@@ -347,6 +350,7 @@ while($r = pg_fetch_assoc($result)) {
       <form autocomplete="off" id="prospects_form" action="">
       <input type="hidden" class="form-control" id="datalav" name="datalav" value="<?php echo $datalav;?>">
       <input type="hidden" id="consuntivatore" name="consuntivatore" value="<?php echo $consuntivatore;?>">
+      <input type="hidden" id="matricola" name="matricola" value="<?php echo $matricola;?>">
       <div name="conferma2" id="conferma2" class="form-group">
       <button type="submit" id="salva_cons" class="btn btn-primary">
       <i class="fa-solid fa-floppy-disk"></i> Salva

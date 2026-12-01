@@ -1,4 +1,8 @@
 <?php
+// non dovrebbe servire perch+ chiamato con include
+require_once __DIR__ . '/includes/session_config.php';
+require_once __DIR__ . '/includes/session_check.php';
+
 // a questo punto cerco l'utente 
   $data_oggi = date('Ymd');
 
@@ -30,7 +34,7 @@ while($r = pg_fetch_assoc($result)) {
   $matricola =  $r['matricola'] ;
 }
 
-$matricola = $matricola ?? '';
+$matricola = $matricola ?? 'badge'.$consuntivatore;
 $op = $op ?? '<font color="orangered">Badge non riconosciuto</font>';
 
 
