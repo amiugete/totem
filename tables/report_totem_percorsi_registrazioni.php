@@ -59,6 +59,7 @@ $query0="with registrazioni as (
 		spe.id_rimessa_sit = (select id_ut_sit from servizi.mail_ut where id_uo = $2) 
 		or spe.id_uo_sit = (select id_ut_sit from servizi.mail_ut where id_uo = $2)
 		)
+	and r.codice not like 'badge_%%'
 )
 select descr_orario,
 descr_servizio, id_percorso, 
