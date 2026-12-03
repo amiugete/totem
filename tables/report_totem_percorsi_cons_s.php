@@ -51,7 +51,10 @@ WITH base AS (
         ) AS check_previsto,
         e.id_causale,
         e.punteggio,
-        e.codice,
+        case 
+			when vpes.cognome is not null then concat(vpes.matricola::numeric::text, ' - ', vpes.cognome,' ', vpes.nome)
+			else concat('badge ', e.codice)
+		end as codice,
         e.datainsert,
         /* uso row_number per numerare in senso decrescente consuntivazioni sulla stessa tappa
          * se UT vince su operatore (e.substr(e.codice,0,2) desc)
@@ -81,6 +84,11 @@ WITH base AS (
     LEFT JOIN spazzamento.v_effettuati e
         ON e.tappa = cpra.id_tappa_raggr
        AND e.datalav = to_date($1, 'DD/MM/YYYY')
+    left join totem.badge_provvisori bp 
+	on e.codice::numeric = bp.badge and e.datalav between bp.da_data_badge and bp.a_data_badge 
+	left join totem.v_personale_ekovision_step1 vpes 
+		on e.codice::numeric = vpes.codice_badge::numeric
+		or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)
     WHERE to_date($1, 'DD/MM/YYYY')
           BETWEEN data_inizio AND data_fine
       AND id_percorso = $2

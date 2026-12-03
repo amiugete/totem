@@ -44,7 +44,12 @@ end as operatore
 from spazzamento.effettuati e
 join spazzamento.causali_testi ct on ct.id = e.id_causale 
 join spazzamento.cons_percorsi_spazz_x_app cpsxa on cpsxa.id_tappa_raggr = e.tappa 
-left join totem.v_personale_ekovision_step1 vpes on vpes.codice_badge::text = e.codice 
+/*left join totem.v_personale_ekovision_step1 vpes on vpes.codice_badge::text = e.codice*/
+left join totem.badge_provvisori bp 
+	on r.codice::numeric = bp.badge and r.datalav between bp.da_data_badge and bp.a_data_badge 
+left join totem.v_personale_ekovision_step1 vpes 
+	on r.codice::numeric = vpes.codice_badge::numeric
+	or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)
 where cpsxa.id_percorso  = $1 
 and datalav = to_date($2, 'YYYY-MM-DD')
 order by 1";
