@@ -878,7 +878,7 @@ function update_p() {
    } else if ((row.descr_causale) ){
     return row.descr_causale + "<br>"+row.codice+" il "+ moment(row.datainsert).format('DD/MM/YYYY HH:mm') +"";
    } else {
-    return 'Consuntivato da ' + row.codice+" il "+ moment(row.datainsert).format('DD/MM/YYYY HH:mm') +"";
+    return '' + row.codice+" il "+ moment(row.datainsert).format('DD/MM/YYYY HH:mm') +"";
    }
   };
 

@@ -975,7 +975,7 @@ function rowStyle(row, index) {
   if ((!row.id_causale) ) {
     return "";
    } else {
-    return "Consuntivato da "+row.codice+" il "+ moment(row.datainsert).format('DD/MM/YYYY HH:mm') +"";
+    return ""+row.codice+" il "+ moment(row.datainsert).format('DD/MM/YYYY HH:mm') +"";
    }
   };
 
