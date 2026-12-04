@@ -47,7 +47,7 @@ $query_percorsi = "SELECT DISTINCT id_percorso, spe.descrizione as desc_percorso
   left join raccolta.anagr_turni t on t.id_turno = spe.id_turno
   WHERE (mu.id_uo = $2::int or mu1.id_uo = $2::int)
   AND spe.id_tipo::int = $3
-  AND to_date($4, 'DD/MM/YYYY') between spe.data_inizio_validita and spe.data_fine_validita
+  AND to_date($4, 'DD/MM/YYYY') >= spe.data_inizio_validita and to_date($4, 'DD/MM/YYYY') < spe.data_fine_validita
   order by 3 desc, 4 asc,  2 asc";
 
 $result = pg_prepare($conn_hub, "query_percorsi", $query_percorsi);

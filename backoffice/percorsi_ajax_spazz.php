@@ -45,7 +45,7 @@ $query_percorsi = "SELECT DISTINCT id_percorso, desc_percorso,
               left join raccolta.anagr_turni t on t.id_turno = cpsxa.id_turno
               WHERE cpsxa.id_uo = $2
               AND cpsxa.id_servizio = $3
-              AND to_date($1, 'DD/MM/YYYY') between cpsxa.data_inizio and cpsxa.data_fine
+              AND to_date($1, 'DD/MM/YYYY') >= cpsxa.data_inizio and to_date($1, 'DD/MM/YYYY') < cpsxa.data_fine
               order by 3 desc, 4 asc,  2 asc";
 
 $result = pg_prepare($conn_hub, "query_percorsi", $query_percorsi);
