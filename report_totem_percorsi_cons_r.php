@@ -393,7 +393,7 @@ function closeToast() {
       <select id="causale_tutto"  class="show-tick form-select" data-live-search="true" name="causale_tutto" required="">
       <option name="causale_tutto" value="">Causale</option>
       <?php 
-      $query="select id, descrizione from raccolta.causali_testi ct  where descrizione not like 'TERMINATO SENZA DISSERVIZI' order by 2";
+      $query="select id, descrizione from raccolta.causali_testi ct  where descrizione not like 'TERMINATO SENZA DISSERVIZI' and id not like '102' order by 2";
       $result = pg_query($conn_hub, $query);
       while($r = pg_fetch_assoc($result)) {
         ?>
