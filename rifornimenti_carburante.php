@@ -1209,10 +1209,10 @@ require('./footer.php');
 // TASTIERINO RIFORNIMENTO
 // =====================================================
 
-let keypadValue = "";
-let keypadCampo = "";
-let keypadDecimali = 0;
-let keypadMassimo = null;
+var keypadValueCarb = "";
+var keypadCampo = "";
+var keypadDecimali = 0;
+var keypadMassimo = null;
 
 
 // preso da PHP
@@ -1261,10 +1261,10 @@ function apriKeypad(campo) {
     keypadCampo = campo;
 
     // Recupero valore esistente
-    keypadValue = $("#" + campo + "_input").val() || "";
+    keypadValueCarb = $("#" + campo + "_input").val() || "";
 
     // Normalizzo eventuale virgola
-    keypadValue = keypadValue.replace(",", ".");
+    keypadValueCarb = keypadValueCarb.replace(",", ".");
 
 
     // Reset stato virgola
@@ -1330,7 +1330,7 @@ function apriKeypad(campo) {
 
     // Se il valore contiene già la virgola,
     // disabilito il tasto virgola
-    if (keypadValue.includes(".")) {
+    if (keypadValueCarb.includes(".")) {
         $("#keypad-decimal").prop("disabled", true);
     }
 
@@ -1351,7 +1351,7 @@ function aggiornaKeypadDisplay() {
     if (keypadDecimali === 0) {
 
         $("#keypadDisplay").text(
-            keypadValue === "" ? "0" : keypadValue
+            keypadValueCarb === "" ? "0" : keypadValueCarb
         );
 
         return;
@@ -1360,7 +1360,7 @@ function aggiornaKeypadDisplay() {
 
     // LITRI / IMPORTO / KM
 
-    if (keypadValue === "") {
+    if (keypadValueCarb === "") {
 
         $("#keypadDisplay").text("0,00");
 
@@ -1372,9 +1372,9 @@ function aggiornaKeypadDisplay() {
     // Stiamo digitando la parte decimale
     // -------------------------------------------------
 
-    if (keypadValue.includes(".")) {
+    if (keypadValueCarb.includes(".")) {
 
-        const parti = keypadValue.split(".");
+        const parti = keypadValueCarb.split(".");
 
         const intero = parti[0] || "0";
         const decimali = parti[1] || "";
@@ -1391,7 +1391,7 @@ function aggiornaKeypadDisplay() {
     // Solo parte intera
     // -------------------------------------------------
 
-    const numero = parseFloat(keypadValue);
+    const numero = parseFloat(keypadValueCarb);
 
     if (isNaN(numero)) {
 
@@ -1423,16 +1423,16 @@ $(document).on("click", ".keypad-btn", function () {
     if (keypadCampo === "sportello") {
 
         // massimo 5 cifre
-        if (keypadValue.length >= 5) {
+        if (keypadValueCarb.length >= 5) {
             return;
         }
 
 
-        keypadValue += numero;
+        keypadValueCarb += numero;
 
 
         // Aggiorna campo principale
-        $("#sportello_input").val(keypadValue);
+        $("#sportello_input").val(keypadValueCarb);
 
 
         aggiornaKeypadDisplay();
@@ -1444,7 +1444,7 @@ $(document).on("click", ".keypad-btn", function () {
     if (keypadCampo === "sportello") {
         console.log(keypadCampo);
 
-        $("#sportello_input").val(keypadValue);
+        $("#sportello_input").val(keypadValueCarb);
 
         // Chiudo il keypad
         bootstrap.Modal.getInstance(
@@ -1452,7 +1452,7 @@ $(document).on("click", ".keypad-btn", function () {
         ).hide();
 
         // Verifico automaticamente il mezzo
-        verificaMezzo(keypadValue);
+        verificaMezzo(keypadValueCarb);
 
         return;
     }
@@ -1468,9 +1468,9 @@ $(document).on("click", ".keypad-btn", function () {
     // PARTE DECIMALE
     // -------------------------------------------------
 
-    if (keypadValue.includes(".")) {
+    if (keypadValueCarb.includes(".")) {
 
-        const parti = keypadValue.split(".");
+        const parti = keypadValueCarb.split(".");
 
         const parteIntera = parti[0];
         let parteDecimale = parti[1] || "";
@@ -1484,7 +1484,7 @@ $(document).on("click", ".keypad-btn", function () {
 
         parteDecimale += numero;
 
-        keypadValue =
+        keypadValueCarb =
             parteIntera + "." + parteDecimale;
 
 
@@ -1498,19 +1498,19 @@ $(document).on("click", ".keypad-btn", function () {
     // PARTE INTERA
     // -------------------------------------------------
 
-    keypadValue += numero;
+    keypadValueCarb += numero;
 
 
     // Evita 000123
-    keypadValue =
-        keypadValue.replace(/^0+(?=\d)/, "");
+    keypadValueCarb =
+        keypadValueCarb.replace(/^0+(?=\d)/, "");
 
 
     // -------------------------------------------------
     // Controllo massimo
     // -------------------------------------------------
 
-    const valore = parseFloat(keypadValue);
+    const valore = parseFloat(keypadValueCarb);
 
     if (
         keypadMassimo !== null &&
@@ -1519,8 +1519,8 @@ $(document).on("click", ".keypad-btn", function () {
     ) {
 
         // Rimuovo l'ultima cifra
-        keypadValue =
-            keypadValue.slice(0, -1);
+        keypadValueCarb =
+            keypadValueCarb.slice(0, -1);
     }
 
     //console.log('Arrivo qua');
@@ -1541,18 +1541,18 @@ $("#keypad-decimal").on("click", function () {
 
 
     // Virgola già presente
-    if (keypadValue.includes(".")) {
+    if (keypadValueCarb.includes(".")) {
         return;
     }
 
 
     // Nessun valore → 0,
-    if (keypadValue === "") {
-        keypadValue = "0";
+    if (keypadValueCarb === "") {
+        keypadValueCarb = "0";
     }
 
 
-    keypadValue += ".";
+    keypadValueCarb += ".";
 
 
     // La virgola non può essere premuta nuovamente
@@ -1569,14 +1569,14 @@ $("#keypad-decimal").on("click", function () {
 
 $("#keypad-clear").on("click", function () {
 
-    keypadValue =
-        keypadValue.slice(0, -1);
+    keypadValueCarb =
+        keypadValueCarb.slice(0, -1);
 
 
     // Se sto modificando lo sportello
     if (keypadCampo === "sportello") {
 
-        $("#sportello_input").val(keypadValue);
+        $("#sportello_input").val(keypadValueCarb);
     }
 
 
@@ -1584,7 +1584,7 @@ $("#keypad-clear").on("click", function () {
     // la riabilito
     if (
         keypadDecimali > 0 &&
-        !keypadValue.includes(".")
+        !keypadValueCarb.includes(".")
     ) {
 
         $("#keypad-decimal").prop("disabled", false);
@@ -1605,8 +1605,8 @@ $("#keypad-ok").on("click", function () {
     
     // Nessun valore
     if (
-        keypadValue === "" ||
-        keypadValue === "."
+        keypadValueCarb === "" ||
+        keypadValueCarb === "."
     ) {
 
         showToast(
@@ -1619,7 +1619,7 @@ $("#keypad-ok").on("click", function () {
     }
 
 
-    const valore = parseFloat(keypadValue);
+    const valore = parseFloat(keypadValueCarb);
 
 
     if (isNaN(valore)) {
@@ -1662,10 +1662,10 @@ $("#keypad-ok").on("click", function () {
 
     if (keypadCampo === "sportello") {
 
-        const sportello = keypadValue.trim();
+        const sportello = keypadValueCarb.trim();
 
 
-        $("#sportello_input").val(keypadValue);
+        $("#sportello_input").val(keypadValueCarb);
         
         // Tolgo il focus dal pulsante prima di chiudere la modal
         this.blur();

@@ -410,7 +410,7 @@ $(document).ready(function () {
 
 
 
-let keypadValue = "";
+var keypadValue = "";
 
 $(document).ready(function () {
 
