@@ -623,7 +623,7 @@ $table_tappe.on('click', 'tbody tr', function (e) {
 
     console.log('row.causale = '+row.causale);
     console.log('row.punteggio = '+row.punteggio);
-
+    console.log('punteggio = '+punteggio);
 
     const isUT = String(window.consuntivatore).startsWith('UT');
     const stessaPersona =
@@ -638,8 +638,8 @@ $table_tappe.on('click', 'tbody tr', function (e) {
       $('#insert_' + row.tappa).prop('disabled', true);
       $('#punteggio_' + row.tappa).prop('disabled', true);
       return;
-    }else if(!isUT && row.punteggio > punteggio && !stessaPersona) {
-      $("#ConsOutput").html('<br><div class="alert alert-warning alert-animated" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> Tappa già consuntivata con punteggio maggiore da '+row.codice+'. Non posso cambiare diminuire il punteggio. <br>In caso di problemi segnalare al RUT/assistente/GRIM</div>').fadeIn("slow");
+    }else if(!isUT && Number(row.punteggio) > Number(punteggio) && !stessaPersona) {
+      $("#ConsOutput").html('<br><div class="alert alert-warning alert-animated" role="alert"><i class="bi bi-exclamation-triangle-fill"></i> Tappa già consuntivata con punteggio maggiore da '+row.codice+'. Non posso diminuire il punteggio. <br>In caso di problemi segnalare al RUT/assistente/GRIM</div>').fadeIn("slow");
       return;
     } else {
       $("#ConsOutput").html('').fadeIn("slow");
