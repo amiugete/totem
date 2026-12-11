@@ -765,6 +765,27 @@ $("#form_filtro").on("submit", function(event) {
         return;
     }
 
+    // =================================================
+    // KM - VALORE OBBLIGATORIO
+    // =================================================
+
+    if (
+        kmString === "" ||
+        isNaN(km) ||
+        km <= 0
+    ) {
+
+        showToast(
+            "Inserisci i kilometri.",
+            "warning",
+            true
+        );
+
+        apriKeypad("km");
+
+        return;
+    }
+
 
     // =================================================
     // CONTROLLO COSTO CARBURANTE
@@ -1248,8 +1269,13 @@ function aggiornaStatoConferma() {
         sportello !== "" &&
         !isNaN(litri) &&
         litri > 0 &&
-        !isNaN(importo) &&s
-        importo > 0;
+        !isNaN(importo) &&
+        importo > 0 &&
+        !isNaN(km) &&
+        km > 0;
+
+    console.log('dati completi: '+datiCompleti)
+    console.log('km: '+km)
 
 
     $("#submit-rifornimento")
@@ -1940,8 +1966,10 @@ function verificaCostoCarburante() {
     );
 
     // Fino alla verifica il resto rimane bloccato
-    $(".valore-rifornimento, .passo-successivo")
-        .prop("disabled", false);
+    //lanciamo questa funzione per verificare che tutti i valori siano stati inseriti e quindi abilitare il submit
+    aggiornaStatoConferma();
+    /*$(".valore-rifornimento, .passo-successivo")
+        .prop("disabled", false);*/
     return;
 }
 
