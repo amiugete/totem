@@ -169,18 +169,7 @@ if (pg_last_error($conn_hub)){
       echo '<br><small>Operatore che non ha mai consuntivato</small>';
     }
 
-    $today = new DateTime('now');
-    $timezone = new DateTimeZone('Europe/Rome');
-    $today->setTimezone($timezone);
-    $hour = $today->format('Hi');
-    if ($hour < '0301'){
-      $today = $today->modify("-1 day");
-      $nota_data='<font color="red"> <i class="fa-solid fa-clock-rotate-left"></i> Prima delle 3 è impostata la data di ieri</font>';
-    }
-    
-  
-
-    $data_percorsi = $today;
+    require_once __DIR__ . '/./nota_data.php';
 
 ?>
 <style>
@@ -2021,35 +2010,15 @@ $descrizione.html(
     });
   };
 
-
-
- var today = new Date();
- var week_before=new Date();
- week_before.setDate(week_before.getDate() - 7);
-
-
-$('#js-date3').datepicker({
-      format: 'dd/mm/yyyy',
-      todayBtn: "linked", // in conflitto con startDate
-      endDate:today,
-      startDate:week_before,
-      language:'it', 
-      autoclose: true
-  });
-
-
-  //$('#myIframe').attr('src', "https://expo.wingsoft.it/amiu/webapp/indexdesk.php?operatore=0170"); 
- 
-  
-// carico la data all'avvio
-$(document).ready(function() {
-    //cambiata_data($('#js-date3').val());
-    //cambiata_ut($('#ut0').val());
-    cambiata_data($('#js-date3').val(), function() {
-    });  
-});
 </script>
 
+
+
+<script type="text/javascript">
+  const SWITCH_DATA_PLUS = <?= json_encode($switchDataPlus) ?>;
+</script>
+
+<script type="text/javascript" src="./js/data_end.js"  charset="UTF-8"></script>
 
 </body>
 

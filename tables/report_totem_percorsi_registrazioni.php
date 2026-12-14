@@ -6,8 +6,9 @@ header('Content-Type: application/json; charset=utf-8');
 
 
 
-require_once '../carica_env.php';
-require_once '../conn_ok.php';
+require_once __DIR__ . '/../carica_env.php';
+require_once __DIR__ . '/../conn_ok.php';
+
 //echo "OK";
 
 

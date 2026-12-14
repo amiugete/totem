@@ -201,28 +201,7 @@ if (pg_last_error($conn_hub)){
       }
       echo"</div>";
     }
-    $today = new DateTime('now');
-    $timezone = new DateTimeZone('Europe/Rome');
-    $today->setTimezone($timezone);
-    $hour = $today->format('Hi');
-
-    $ora_check1 = $_ENV['SWITCH_DATA'] ?? '';
-    // la trasformo in Datetime per printarla sotto
-    $ora_check1_time = DateTime::createFromFormat('Hi', $ora_check1);
-    $ora_check2 = $_ENV['SWITCH_DATA_MSG'] ?? '';
-    if ($hour < $ora_check1){
-      $today = $today->modify("-1 day");
-      $nota_data="<font color='red'> <i class='fa-solid fa-clock-rotate-left'></i> Prima delle " . $ora_check1_time->format('H:i')." è impostata la data di ieri. Se necessario cliccare sulla data sopra e modificarla.</font>";
-    }
-    
-    if ($hour >= $ora_check1 AND $hour < $ora_check2){
-        $nota_data='<font color="#cc0000"> <i class="fa-solid fa-clock-rotate-left"></i> E\' impostata la data di oggi.<br> Se sbagliata cliccare sulla data sopra</font>';
-    } 
-
-
-    
-
-    $data_percorsi = $today;
+    require_once __DIR__ . '/./nota_data.php';
 
 ?>
 <style>
@@ -538,33 +517,10 @@ require('./footer.php');
 
 
 <script type="text/javascript">
- var today = new Date();
- var week_before=new Date();
- week_before.setDate(week_before.getDate() - 7);
-
-
-$('#js-date3').datepicker({
-      format: 'dd/mm/yyyy',
-      todayBtn: "linked", // in conflitto con startDate
-      endDate:today,
-      startDate:week_before,
-      language:'it', 
-      autoclose: true
-  });
-
-
-  //$('#myIframe').attr('src', "https://expo.wingsoft.it/amiu/webapp/indexdesk.php?operatore=0170"); 
- 
-  
-// carico la data all'avvio
-$(document).ready(function() {
-    //cambiata_data($('#js-date3').val());
-    //cambiata_ut($('#ut0').val());
-    cambiata_data($('#js-date3').val(), function() {
-      cambiata_ut($('#ut0').val());
-    });  
-});
+  const SWITCH_DATA_PLUS = <?= json_encode($switchDataPlus) ?>;
 </script>
+
+<script type="text/javascript" src="./js/data_end.js"  charset="UTF-8"></script>
 
 
 </body>
