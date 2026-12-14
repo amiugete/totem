@@ -358,7 +358,10 @@ function closeToast() {
                 style="display:none; height: 80px; font-size: 1.5rem;">
                     Invia dati
                 </button>
-            <small>In caso di autista è necessario inserire uno sportello e cliccare sul tasto verifica</small>
+            <small><i class="fa-solid fa-truck"></i><b>Se si guida un mezzo</b> è necessario inserire uno sportello e cliccare sul tasto verifica. 
+            <br><i class="fa-solid fa-user-gear"></i><b>Se non si guida</b> cliccare comunque su <b>No</b> e inviare i dati per registrarsi.
+            <br><i class="fa-solid fa-triangle-exclamation"></i>Cliccando sulla X rossa in alto <b>la registrazione sul percorso viene persa</b>
+            </small>
             </div>
 
         </div>
