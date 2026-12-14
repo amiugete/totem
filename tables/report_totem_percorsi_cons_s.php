@@ -33,8 +33,7 @@ if(!$conn_hub) {
 } else {
  
     
-$query0="
-WITH base AS (
+$query0="WITH base AS (
     SELECT DISTINCT
         cpra.id_tappa_raggr AS tappa,
         cpra.id_percorso AS idpercorso,

@@ -81,11 +81,11 @@ if(!$conn_hub) {
         end desc,
         datainsert DESC
     ) e ON e.tappa = cpra.id_tappa
-    left join (select id::int, descrizione from raccolta.causali_testi  where id::int <>100) cc on cc.id = e.id_causale
-    left join totem.badge_provvisori bp 
-		on e.codice::numeric = bp.badge and TO_DATE($1, 'DD/MM/YYYY') between bp.da_data_badge and bp.a_data_badge 
-	left join totem.v_personale_ekovision_step1 vpes 
-		on e.codice::numeric = vpes.codice_badge::numeric
+    LEFT JOIN (select id::int, descrizione from raccolta.causali_testi  where id::int <>100) cc on cc.id = e.id_causale
+    LEFT JOIN totem.badge_provvisori bp 
+		on e.codice = bp.badge::text and TO_DATE($1, 'DD/MM/YYYY') between bp.da_data_badge and bp.a_data_badge 
+	LEFT JOIN totem.v_personale_ekovision_step1 vpes 
+		on e.codice = vpes.codice_badge::text
 		or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)
     WHERE TO_DATE($1, 'DD/MM/YYYY') BETWEEN data_inizio AND data_fine
       AND id_percorso = $2";
