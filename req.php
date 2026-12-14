@@ -5,7 +5,8 @@ $currentPage = basename($_SERVER['SCRIPT_NAME']);
 
 // Eccezioni: pagine che non richiedono autenticazione
 $publicPages = [
-    'login.php'
+    'login.php',
+    'logo_fissi.php'
 ];
 
 // Controllo parametri
