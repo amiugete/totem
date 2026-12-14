@@ -35,17 +35,17 @@ the_page_title();
  
 
 
-<div class="container text-center py-5">
+<div class="container-fluid min-vh-100 d-flex flex-column justify-content-center align-items-center text-center p-4">
 
     <!-- Logo -->
-    <div class="mb-5">
+    <div class="w-100 mb-5">
         <img src="./img/logo_amiu.jpg"
              alt="Logo"
              class="img-fluid w-100">
     </div>
 
     <!-- Titolo -->
-    <h1 class="display-4 fw-bold mt-5">
+    <h1 class="display-4 fw-bold">
         PASSARE IL BADGE
     </h1>
 
