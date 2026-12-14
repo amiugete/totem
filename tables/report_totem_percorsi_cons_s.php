@@ -6,10 +6,8 @@ header('Content-Type: application/json; charset=utf-8');
 
 
 
-require_once '../carica_env.php';
-require_once '../conn_ok.php';
-
-
+require_once __DIR__ . '/../carica_env.php';
+require_once __DIR__ . '/../conn_ok.php';
 
 
 
@@ -84,10 +82,10 @@ WITH base AS (
     LEFT JOIN spazzamento.v_effettuati e
         ON e.tappa = cpra.id_tappa_raggr
        AND e.datalav = to_date($1, 'DD/MM/YYYY')
-    left join totem.badge_provvisori bp 
-	on e.codice::numeric = bp.badge and e.datalav between bp.da_data_badge and bp.a_data_badge 
-	left join totem.v_personale_ekovision_step1 vpes 
-		on e.codice::numeric = vpes.codice_badge::numeric
+    LEFT JOIN totem.badge_provvisori bp 
+	on e.codice = bp.badge::text and e.datalav between bp.da_data_badge and bp.a_data_badge 
+	LEFT JOIN totem.v_personale_ekovision_step1 vpes 
+		on e.codice = vpes.codice_badge::text
 		or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)
     WHERE to_date($1, 'DD/MM/YYYY')
           BETWEEN data_inizio AND data_fine
