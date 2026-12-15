@@ -446,8 +446,18 @@ function ensureSelectpicker(selector) {
   };
 
 
+  let caricamentoPercorsoInCorso = false;
+
+
   function scelto_percorso(val) {
-    console.log(val); 
+    
+    console.log('val ='+val); 
+    if (caricamentoPercorsoInCorso) {
+        return;
+    }
+
+    caricamentoPercorsoInCorso = true;
+
     var data_percorsi = $('#js-date3').val();
     console.log(data_percorsi);
     var params = new URLSearchParams(document.location.search);

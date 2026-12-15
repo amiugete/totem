@@ -344,6 +344,9 @@ function closeToast() {
         <div class="row mb-3" id="result_mezzo">
         <!-- Risultato verifica mezzo -->    
         </div>
+        <div class="row mb-3" id="result_mezzo_warning">
+        <!-- Risultato verifica mezzo -->    
+        </div>
         </div>
     </div>
         <!-- BOTTONE SALVA (inizialmente nascosto) -->
@@ -354,9 +357,8 @@ function closeToast() {
 
 
                 <button type="button" id="btn_salva" 
-                class="btn btn-success btn-lg w-100 passo-successivo" 
-                style="display:none; height: 80px; font-size: 1.5rem;">
-                    Invia dati
+                class="btn btn-primary btn-lg w-100 passo-successivo">
+                   <i class="fa-solid fa-floppy-disk"></i> Invia dati
                 </button>
             <small><i class="fa-solid fa-truck"></i><b>Se si guida un mezzo</b> è necessario inserire uno sportello e cliccare sul tasto verifica. 
             <br><i class="fa-solid fa-user-gear"></i><b>Se non si guida</b> cliccare comunque su <b>No</b> e inviare i dati per registrarsi.
@@ -381,33 +383,41 @@ function closeToast() {
 
 
 <script type="text/javascript">
-$(document).ready(function () {
 
-    // Quando l'utente seleziona SI / NO
-    $("input[name='guida_mezzo']").change(function () {
+// Disabilito il pulsante al caricamento
+$(".container").find("#btn_salva").prop("disabled", true);
 
-        if ($("#guida_si").is(":checked")) {
-            
-            $(".passo-successivo").prop("disabled", true);
+
+// Quando l'utente seleziona SI / NO
+$(document)
+    .off("change.percorso", "input[name='guida_mezzo']")
+    .on("change.percorso", "input[name='guida_mezzo']", function () {
+
+        const $container = $(this).closest(".container");
+
+        if ($container.find("#guida_si").is(":checked")) {
+
+            $container.find(".passo-successivo").prop("disabled", true);
+
             // Mostro il campo sportello + required
-            $("#box_sportello").slideDown();
-            $("#sportello_input").attr("required", true);
+            $container.find("#box_sportello").slideDown();
+            $container.find("#sportello_input").attr("required", true);
 
             // Mostro il tasto salva
-            $("#btn_salva").fadeIn();
+            $container.find("#btn_salva").fadeIn();
 
-        } else if ($("#guida_no").is(":checked")) {
-            $(".passo-successivo").prop("disabled", false);
+        } else if ($container.find("#guida_no").is(":checked")) {
+
+            $container.find(".passo-successivo").prop("disabled", false);
+
             // Nascondo il campo sportello e tolgo required
-            $("#box_sportello").slideUp();
-            $("#sportello_input").removeAttr("required");
+            $container.find("#box_sportello").slideUp();
+            $container.find("#sportello_input").removeAttr("required");
 
             // Mostro comunque il tasto salva
-            $("#btn_salva").fadeIn();
+            $container.find("#btn_salva").fadeIn();
         }
     });
-
-});
       
 
 
@@ -415,184 +425,228 @@ $(document).ready(function () {
 
 var keypadValue = "";
 
-$(document).ready(function () {
+// =====================================================
+// TASTIERINO NUMERICO
+// =====================================================
 
-    // Apri tastierino quando clicchi sul campo
-    /*$("#sportello_input").on("focus click", function () {
-        keypadValue = $(this).val();
-        $("#keypadDisplay").text(keypadValue);
-        $("#keypadModal").modal("show");
-    });*/
+// Click sui tasti numerici
+$(document)
+    .off("click.tastierino", ".keypad-btn")
+    .on("click.tastierino", ".keypad-btn", function (e) {
 
-    // Click sui tasti numerici
-    $(".keypad-btn").click(function () {
+        e.preventDefault();
+
         $(".passo-successivo").prop("disabled", true);
         $("#result_mezzo").fadeOut("slow");
+
         if (keypadValue.length < 5) {
-            keypadValue += $(this).text();
-            console.log(keypadValue);
+
+            keypadValue += $(this).text().trim();
+
             $("#sportello_input").val(keypadValue);
+
+            console.log("Sportello:", keypadValue);
         }
     });
 
-    // Tasto Cancel / Backspace
-    $("#keypad-clear").click(function () {
+
+// Sincronizzazione con inserimento manuale
+$(document)
+    .off("input.tastierino", "#sportello_input")
+    .on("input.tastierino", "#sportello_input", function () {
+
+        keypadValue = this.value
+            .replace(/[^0-9]/g, '')
+            .slice(0, 5);
+
+        this.value = keypadValue;
+        console.log("Sportello:", keypadValue);
+
+    });
+
+
+// Tasto cancella
+$(document)
+    .off("click.tastierino", "#keypad-clear")
+    .on("click.tastierino", "#keypad-clear", function (e) {
+
+        e.preventDefault();
+
         $(".passo-successivo").prop("disabled", true);
         $("#result_mezzo").fadeOut("slow");
+
         keypadValue = keypadValue.slice(0, -1);
+
         $("#sportello_input").val(keypadValue);
     });
 
-    // Tasto OK → salva nel campo e chiude
-    /*$("#keypad-ok").click(function () {
-        $("#sportello_input").val(keypadValue);
-        $("#keypadModal").modal("hide");
-    });*/
+
+
+
     
-    /*$("#keypad-ok").click(function (event) {
-        event.stopPropagation();   // 🔥 impedisce di chiudere il modal padre
-        event.preventDefault();    // 🔥 evita submit involontari
 
-        $("#sportello_input").val(keypadValue);
-        $("#keypadModal").modal("hide");
-    });*/
+$(document)
+    .off("click.percorso", "#keypad-ok")
+    .on("click.percorso", "#keypad-ok", function (e) {
 
-});
+        e.preventDefault();
 
-$("#keypad-ok").on("click", function () {
-    sportello = $("#sportello_input").val().trim();
-    console.log("Sportello inserito: " + sportello);
-    
-    
-    // --- CHIAMATA AJAX ---
-    $.ajax({
+        const $container = $(this).closest(".container");
+        const sportello = $container.find("#sportello_input").val().trim();
 
-        url: "backoffice/verifica_mezzo.php",
+        console.log("Sportello inserito: " + sportello);
 
-        type: "POST",
+        $.ajax({
+            url: "backoffice/verifica_mezzo.php",
+            type: "POST",
+            data: {
+                sportello: sportello
+            },
 
-        data: {
-            sportello: sportello
-        },
+            success: function (response) {
 
-        success: function (response) {
-            $(".passo-successivo").prop("disabled", false);
-            closeToast();
+                $container.find(".passo-successivo").prop("disabled", false);
 
-            $("#result_mezzo")
-                .html(response)
-                .fadeIn("slow");
+                closeToast();
 
-        },
+                $container.find("#result_mezzo")
+                    .html(response +
+                        '<div class="mt-2  text-center">' +
+                            '<i class="fa-solid fa-triangle-exclamation me-2"></i>' +
+                            'Ricordati di cliccare sul tasto "Invia dati" qua sotto' +
+                        '</div>')
+                    .fadeIn("slow");
+                /*$container.find("#result_mezzo_warning")
+                    .html('<i class="fa-solid fa-triangle-exclamation"></i>Ricordati di cliccare sul tasto "Invia dati" qua sotto')
+                    .fadeIn("slow");
+                */
+            },
 
-        error: function (xhr, status, error) {
-             $(".passo-successivo").prop("disabled", true);
-            closeToast();
-            showToast(
-                "Mezzo non trovato!",
-                "danger",
-                true
-            );
-            $("#result_mezzo")
-                .html('<div class="alert alert-danger" role="alert" style="margin-top: 1%;">Mezzo non trovato per lo sportello selezionato.</div>')
-                .fadeIn("slow");
+            error: function (xhr, status, error) {
 
-            console.error(
-                "AJAX error:",
-                status,
-                error
-            );
+                $container.find(".passo-successivo").prop("disabled", true);
+
+                closeToast();
+
+                showToast(
+                    "Mezzo non trovato!",
+                    "danger",
+                    true
+                );
+
+                $container.find("#result_mezzo")
+                    .html('<div class="alert alert-danger" role="alert" style="margin-top: 1%;">Mezzo non trovato per lo sportello selezionato.</div>')
+                    .fadeIn("slow");
+
+                console.error("AJAX error:", status, error);
+            }
+        });
+    });
+
+
+
+$(document)
+    .off("click.percorso", "#btn_salva")
+    .on("click.percorso", "#btn_salva", function (e) {
+
+        e.preventDefault();
+
+        const $container = $(this).closest(".container");
+        const $modal = $(this).closest(".modal");
+
+        let cod_percorso = $container.find("#cod_percorso").val().trim();
+        let datalav = $container.find("#datalav").val().trim();
+        let consuntivatore = $container.find("#matricola").val().trim();
+        let badge = $container.find("#badge").val().trim();
+        let mansione = $container.find("input[name='mansione']:checked").val() || "";
+
+        let guida = $container.find("#guida_si").is(":checked") ? "t" :
+                    $container.find("#guida_no").is(":checked") ? "f" : "";
+
+        let sportello = "";
+
+        if (guida === "t") {
+            sportello = $container.find("#sportello_input").val().trim();
         }
 
-    });
-
-    
-
-});
-
-
-
-$("#btn_salva").on("click", function () {
-
-    let cod_percorso = $("#cod_percorso").val().trim();
-    let datalav = $("#datalav").val().trim();
-    let consuntivatore = $("#matricola").val().trim();
-    let badge = $("#badge").val().trim();
-    let mansione = $("input[name='mansione']:checked").val() || "";
-
-    let guida = $("#guida_si").is(":checked") ? "t" : 
-                $("#guida_no").is(":checked") ? "f" : "";
-
-    let sportello = "";
-    if (guida === "t") {
-        sportello = $("#sportello_input").val().trim();
-    }
-
-    // --- VALIDAZIONE BASICA ---
-    if (!cod_percorso || !datalav || !badge) {
-        showToast("Compilare tutti i campi obbligatori.", "danger", true);
-        return;
-    }
-    if (!mansione) {
-        showToast("Selezionare una mansione.", "danger", true);
-        return;
-    }
-    if (guida === "") {
-        showToast("Indicare se la guida è SI o NO.", "danger", true);
-        return;
-    }
-    if (guida === "t" && sportello === "") {
-        showToast("Inserire il numero dello sportello.", "danger", true);
-        return;
-    }
-
-    // --- CHIAMATA AJAX ---
-    $.ajax({
-        url: "backoffice/registra_servizio.php",
-        type: "POST",
-        data: {
-            cod_percorso: cod_percorso,
-            datalav: datalav,
-            consuntivatore: consuntivatore,
-            badge: badge,
-            mansione: mansione,
-            guida: guida,
-            sportello: sportello
-        },
-        success: function (response) {
-
-            closeToast();
-            // nascondo il tasto per fare il submit
-            $("#btn_salva").fadeOut();
-
-            let messaggio= response;
-                $("#ConsOutput").html(
-                '<br><div class="alert alert-success alert-animated" role="alert">' +
-                messaggio+
-                '</div>'
-            ).fadeIn("slow");
-
-
-            showToast(messaggio, "success", false);
-            // Dopo 1 secondi chiudo il modal
-            setTimeout(function() {
-
-                let modalElement = $("#btn_salva").closest(".modal");
-
-                bootstrap.Modal.getInstance(
-                    modalElement[0]
-                ).hide();
-
-            }, 1000);
-        },
-        error: function (xhr, status, error) {
-
-            showToast("Errore durante la registrazione del servizio!", "danger", true);
-            console.error("AJAX error:", status, error);
+        // --- VALIDAZIONE BASICA ---
+        if (!cod_percorso || !datalav || !badge) {
+            showToast("Compilare tutti i campi obbligatori.", "danger", true);
+            return;
         }
-    });
 
-});
+        if (!mansione) {
+            showToast("Selezionare una mansione.", "danger", true);
+            return;
+        }
+
+        if (guida === "") {
+            showToast("Indicare se la guida è SI o NO.", "danger", true);
+            return;
+        }
+
+        if (guida === "t" && sportello === "") {
+            showToast("Inserire il numero dello sportello.", "danger", true);
+            return;
+        }
+
+        // --- CHIAMATA AJAX ---
+        $.ajax({
+            url: "backoffice/registra_servizio.php",
+            type: "POST",
+            data: {
+                cod_percorso: cod_percorso,
+                datalav: datalav,
+                consuntivatore: consuntivatore,
+                badge: badge,
+                mansione: mansione,
+                guida: guida,
+                sportello: sportello
+            },
+
+            success: function (response) {
+
+                closeToast();
+
+                // Nascondo il tasto per fare il submit
+                $container.find("#btn_salva").fadeOut();
+
+                let messaggio = response;
+
+                $container.find("#ConsOutput").html(
+                    '<br><div class="alert alert-success alert-animated" role="alert">' +
+                    messaggio +
+                    '</div>'
+                ).fadeIn("slow");
+
+                showToast(messaggio, "success", false);
+
+                // Dopo 1 secondo chiudo il modal corretto
+                setTimeout(function () {
+
+                    if ($modal.length) {
+                        const modalInstance = bootstrap.Modal.getInstance($modal[0]);
+
+                        if (modalInstance) {
+                            modalInstance.hide();
+                        }
+                    }
+
+                }, 1000);
+            },
+
+            error: function (xhr, status, error) {
+
+                showToast(
+                    "Errore durante la registrazione del servizio!",
+                    "danger",
+                    true
+                );
+
+                console.error("AJAX error:", status, error);
+            }
+        });
+    });
 
 
 
