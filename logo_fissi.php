@@ -13,16 +13,9 @@
     <meta name="google" content="notranslate">
 
     <title>Pagina iniziale totem</title>
-<?php 
-require_once __DIR__ . '/req.php';
-
-the_page_title();
 
 
- 
-
-?> 
-
+<link rel="stylesheet" href="./vendor/twbs/bootstrap/dist/css/bootstrap.min.css">
 
 </head>
 
@@ -50,12 +43,11 @@ the_page_title();
     </h1>
 
 </div>
-<?php 
-require_once('req_bottom.php');
-?>
 
 
 
+
+<script src="./vendor/twbs/bootstrap/dist/js/bootstrap.bundle.min.js"></script> 
 
 </body>
 
