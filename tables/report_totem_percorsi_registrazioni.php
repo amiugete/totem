@@ -48,11 +48,14 @@ $query0="with registrazioni as (
 	left join raccolta.anagr_turni at2 on at2.id_turno = spe.id_turno
 	left join servizi.registrazioni r on spe.id_percorso = r.id_percorso
 		and  datalav = to_date($1, 'DD/MM/YYYY')
-	left join totem.badge_provvisori bp 
+	/*left join totem.badge_provvisori bp 
 	on r.codice::numeric = bp.badge and r.datalav between bp.da_data_badge and bp.a_data_badge 
 	left join totem.v_personale_ekovision_step1 vpes 
 	on r.codice::numeric = vpes.codice_badge::numeric
 	or (bp.cod_az::text = vpes.azienda and trim(lpad(bp.matricola::text,5,'0')) = vpes.matricola)left join totem.mezzi_infopm mi on trim(mi.sportello) = trim(lpad(r.sportello,5,'0')) 
+	*/
+	left join totem.v_personale_ekovision_step1 vpes 
+		on trim(lpad(r.codice::text,5,'0')) = vpes.matricola
 	where to_date($1, 'DD/MM/YYYY') 
 		between spe.data_inizio_validita 
 		and (spe.data_fine_validita - interval '1' day)
