@@ -6,8 +6,9 @@ header('Content-Type: application/json; charset=utf-8');
 
 
 
-require_once '../carica_env.php';
-require_once '../conn_ok.php';
+require_once __DIR__ . '/../carica_env.php';
+require_once __DIR__ . '/../conn_ok.php';
+
 //echo "OK";
 
 $dt= new DateTime();
@@ -87,12 +88,12 @@ from (
 		cpra.desc_uo, cpra.id_uo as id_uo_esec,
 		pu.id_uo,
 		case 
-			when (trim(replace(ea.causale, ' - (no in questa giornata)', '')) = '') then 'COMPLETATO'
-			else trim(replace(ea.causale, ' - (no in questa giornata)', '')) 
+			when (trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) = '') then 'COMPLETATO'
+			else trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) 
 		end as descr_causale
 		,
 		case 
-			when (trim(replace(ea.causale, ' - (no in questa giornata)', '')) = '') then '100'
+			when (trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) = '') then '100'
 			else ct.id::text
 		end as causale,
 		totem.verify_daily_frequency(cod_frequenza_tratto,
@@ -108,13 +109,19 @@ from (
 		left join raccolta.anagr_turni at2 on at2.id_turno = cpra.id_turno
 		--left join raccolta.tipi_rifiuto tr on tr.nome= cpra.tipo_rifiuto 
 		left join raccolta.piazzole_ut pu on pu.id_piazzola=cpra.id_piazzola
-		left join raccolta.v_effettuati ea on ea.tappa::bigint = cpra.id_tappa::bigint 
-											and ea.datalav = to_date($1, 'DD/MM/YYYY')
+		/*left join raccolta.v_effettuati ea on ea.tappa::bigint = cpra.id_tappa::bigint 
+											and ea.datalav = to_date($1, 'DD/MM/YYYY')*/
+		left join raccolta.effettuati_amiu ea
+		       on ea.tappa = cpra.id_tappa
+		      and ea.datalav = to_date($1, 'DD/MM/YYYY')
+		left join raccolta.causali_testi ct
+		       on ct.id::int = ea.id_causale
 		left join raccolta.percorsi_no_autista_x_ekovision na 
 			on na.id_percorso = cpra.id_percorso 
 			and to_date($1, 'DD/MM/YYYY') = na.datalav
-		left join raccolta.causali_testi ct on trim(ct.descrizione) = trim(ea.causale)
-		where (to_date($1, 'DD/MM/YYYY') between cpra.data_inizio and (cpra.data_fine - interval '1' day))
+		/*left join raccolta.causali_testi ct on trim(ct.descrizione) = trim(ea.causale)*/
+		where cpra.data_inizio <= to_date($1, 'DD/MM/YYYY')
+  			and cpra.data_fine   >  to_date($1, 'DD/MM/YYYY')
 		) as step0
 	group by descr_servizio, id_percorso, descr_percorso, descr_orario,datalav, no_autista
 ) as step1
@@ -133,8 +140,7 @@ and (
     or causali is not null
     or $2 = any(id_uo_esec)
 )
-order by 13 desc,  9 desc, 1, 2, 4
-            ";
+order by 13 desc,  9 desc, 1, 2, 4;";
 
 
 //echo $query0;

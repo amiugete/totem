@@ -6,8 +6,9 @@ header('Content-Type: application/json; charset=utf-8');
 
 
 
-require_once '../carica_env.php';
-require_once '../conn_ok.php';
+require_once __DIR__ . '/../carica_env.php';
+require_once __DIR__ . '/../conn_ok.php';
+
 //echo "OK";
 
 $dt= new DateTime();
@@ -75,12 +76,12 @@ from (
 		cpra.desc_uo, cpra.id_uo as id_uo_esec,
 		--pu.id_uo,
 		case 
-			when (ea.punteggio='100' and trim(replace(ea.causale, ' - (no in questa giornata)', '')) = '') then 'COMPLETATO'
-			else trim(replace(ea.causale, ' - (no in questa giornata)', '')) 
+			when (ea.punteggio='100' and trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) = '') then 'COMPLETATO'
+			else trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) 
 		end as descr_causale
 		,
 		case 
-			when (ea.punteggio='100' and trim(replace(ea.causale, ' - (no in questa giornata)', '')) = '') then '100'
+			when (ea.punteggio='100' and trim(replace(ct.descrizione, ' - (no in questa giornata)', '')) = '') then '100'
 			else ct.id::text
 		end as causale,
 		/*case 
@@ -102,10 +103,16 @@ from (
 		left join raccolta.anagr_turni at2 on at2.id_turno = tt.id_turno
 		--left join raccolta.tipi_rifiuto tr on tr.nome= cpra.tipo_rifiuto 
 		--left join spazzamento.aste_ut pu on pu.id_asta=cpra.id_asta
-		left join spazzamento.v_effettuati ea on ea.tappa::bigint = cpra.id_tappa_raggr::bigint 
+		/*left join spazzamento.v_effettuati ea on ea.tappa::bigint = cpra.id_tappa_raggr::bigint 
 											and ea.datalav = to_date($1, 'DD/MM/YYYY')
-		left join spazzamento.causali_testi ct on trim(ct.descrizione) = trim(ea.causale)
-		where (to_date($1, 'DD/MM/YYYY') between cpra.data_inizio and (cpra.data_fine - interval '1' day))
+		left join spazzamento.causali_testi ct on trim(ct.descrizione) = trim(ea.causale)*/
+		left join spazzamento.effettuati_amiu ea
+		       on ea.tappa = cpra.id_tappa_raggr
+		      and ea.datalav = to_date($1, 'DD/MM/YYYY')
+		left join spazzamento.causali_testi ct
+		       on ct.id::int = ea.id_causale
+		where cpra.data_inizio <= to_date($1, 'DD/MM/YYYY')
+  			and cpra.data_fine   >  to_date($1, 'DD/MM/YYYY')
 		) as step0
 	group by descr_servizio, id_percorso, descr_percorso, descr_orario,datalav
 ) as step1
