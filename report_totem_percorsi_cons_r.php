@@ -315,7 +315,7 @@ function closeToast() {
                   $.ajax({ 
                     url: 'backoffice/cons_tappe_raccolta.php', 
                     method: 'POST', 
-                    data: {'cons_tappe':selectedItems, 'datalav':datalav, 'consuntivatore':consuntivatore }, 
+                    data: {'cons_tappe':selectedItems, 'datalav':datalav, 'consuntivatore':consuntivatore, 'matricola': matricola }, 
                     //processData: true, 
                     //contentType: false, 
                     success: function (response) {                       

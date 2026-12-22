@@ -44,19 +44,23 @@ $datalav=$_POST['datalav'];
 $consuntivatore=$_POST['consuntivatore'];
 //echo $datalav.'<br>';
 
+# se consuntivatopre RUT non prendo la matricola
+$matricola = str_starts_with($consuntivatore, 'UT') ? null : $_POST['matricola'];
+
 
 $query_upsert = "INSERT INTO spazzamento.effettuati_amiu (
                 id, tappa, id_causale, 
-                datalav, codice, punteggio) 
+                datalav, codice, punteggio, matricola) 
                 VALUES 
                 ((select max(id) from spazzamento.effettuati_amiu) + 1,
                 $1, $2, 
-                to_date($3, 'DD/MM/YYYY'), $4, $5 ) ON CONFLICT (tappa, datalav, codice) 
+                to_date($3, 'DD/MM/YYYY'), $4, $5, $6) ON CONFLICT (tappa, datalav, codice) 
                 DO UPDATE SET 
                 id=EXCLUDED.id,
                 id_causale=EXCLUDED.id_causale, 
                 datainsert=now(),  
-                punteggio=EXCLUDED.punteggio;";
+                punteggio=EXCLUDED.punteggio,
+                matricola=EXCLUDED.matricola ;";
 
 
 $result1 = pg_prepare($conn_hub, "query_upsert", $query_upsert);
@@ -81,7 +85,8 @@ while ($i < (count($tappe_consuntivate)-1)) {
         trim(explode('-', $tappe_consuntivate[$i])[1]),
         $datalav,
         $consuntivatore,
-        trim(explode('-', $tappe_consuntivate[$i])[2])
+        trim(explode('-', $tappe_consuntivate[$i])[2]),
+        $matricola
     ));
     if (pg_last_error($conn_hub)){
     echo pg_last_error($conn_hub);
@@ -95,7 +100,7 @@ while ($i < (count($tappe_consuntivate)-1)) {
 if ($res_ok==0){
     echo '<div class="alert alert-success" role="alert"> Dati salvati correttamente!</div>';
 } else {
-    echo '<div class="alert alert-danger" role="alert">  ERRORE - contatta assterritorio@amiu.genova.it</font>';
+    echo '<div class="alert alert-danger" role="alert">  ERRORE - contatta assterritorio@amiu.genova.it</font></div>';
 }
 
 
