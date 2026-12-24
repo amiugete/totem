@@ -223,6 +223,10 @@ $primo_giorno_mese_precedente = (clone $today)->modify('first day of last month'
 
 
 
+
+
+
+
 <hr>
 
 <div id="tabella">
@@ -311,6 +315,11 @@ $primo_giorno_mese_precedente = (clone $today)->modify('first day of last month'
         <th data-field="chilometri" data-sortable="true" data-visible="true" data-filter-control="input">Km</th>       
         <th data-field="datainsert" data-sortable="true"  data-formatter="dateFormat2" data-visible="true" data-filter-control="input">Data<br>ora</th>
         <th data-field="nominativo" data-sortable="true" data-visible="true" data-filter-control="input">Nominativo</th>
+        <th data-field="tipo"
+            data-formatter="invalida"
+            data-events="invalidaEvents">
+        x
+        </th>
     </tr>
 </thead>
 </table>
@@ -365,7 +374,7 @@ var opzioni1 = ['AMIU Volpara', 'AMIU Scarpino', 'Esterni'];
 
 function origine_formatter (value, row, index) {
   //console.log('Valore in_previsione:', row.in_previsione);
-  if (value =='Esterni'){
+  if (value === 'Esterni'){
     return '<span style="font-size: 1em; color: gold;"> <i title="Distributore esterno, registrato tramite totem" class="fa-solid fa-gas-pump"></i></span>';
   } else if (value =='AMIU Volpara') {
     return '<span style="font-size: 1em; color: #006426;"> <i title="AMIU '+row.pompa+'" class="fa-solid fa-gauge-high"></i></span>';
@@ -377,6 +386,103 @@ function origine_formatter (value, row, index) {
 };
 
 
+function invalida (value, row, index) {
+  //console.log('Valore in_previsione:', row.in_previsione);
+  if (row.origine === 'Esterni'){
+    return `<button type="button"
+                    class="btn btn-danger btn-sm btn-invalida"
+                    title="Invalida rifornimento">
+                <i class="bi bi-x-lg"></i>
+            </button>`;
+  } else {
+    return '';
+  }
+};
+
+
+/*
+Per gestire il tutto con un bootstrap confirm ma per ora non funziona
+
+let idDaInvalidare = null;
+
+const modalInvalida = new bootstrap.Modal(
+    document.getElementById('modalInvalida')
+);
+
+window.invalidaEvents = {
+    'click .btn-invalida': function (e, value, row, index) {
+
+        idDaInvalidare = row.id;
+
+        modalInvalida.show();
+    }
+};
+
+$('#confermaInvalida').on('click', function () {
+
+    if (idDaInvalidare === null) {
+        return;
+    }
+
+    const $btn = $(this);
+    $btn.prop('disabled', true);
+
+    $.ajax({
+        url: 'backoffice/invalida_rifornimento.php',
+        type: 'POST',
+        dataType: 'json',
+        data: {
+            id: idDaInvalidare
+        },
+        success: function(response) {
+
+            if (response.success) {
+
+                modalInvalida.hide();
+
+                $('#tabella').bootstrapTable('refresh');
+
+            } else {
+                alert(response.message || 'Errore durante l\'invalidazione');
+            }
+        },
+        error: function() {
+            alert('Errore nella chiamata al server');
+        },
+        complete: function() {
+            $btn.prop('disabled', false);
+        }
+    });
+});
+*/
+
+window.invalidaEvents = {
+    'click .btn-invalida': function (e, value, row, index) {
+
+        if (!confirm('Confermi di voler invalidare questo rifornimento?')) {
+            return;
+        }
+
+        $.ajax({
+            url: 'backoffice/invalida_rifornimento.php',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                id: row.id
+            },
+            success: function(response) {
+                if (response.success) {
+                    $('#totem_percorsi_carburante').bootstrapTable('refresh');
+                } else {
+                    alert(response.message || 'Errore durante l\'invalidazione');
+                }
+            },
+            error: function() {
+                alert('Errore nella chiamata al server');
+            }
+        });
+    }
+};
 
   function queryParams(params) {
     var options = $table.bootstrapTable('getOptions')
@@ -497,17 +603,40 @@ require('./footer.php');
 
 
 <script type="text/javascript">
- var today = new Date();
- var week_before=new Date();
- week_before.setDate(week_before.getDate() - <?php echo intval($giorni_indietro);?>);
+  var today = new Date();
+
+
+
+  const startCarburanti = '<?php echo $start_carburanti; ?>';
+
+  const startDate = new Date(
+      parseInt(startCarburanti.substring(0, 4)),
+      parseInt(startCarburanti.substring(4, 6)) - 1,
+      parseInt(startCarburanti.substring(6, 8))
+  );
+
+
 $('#js-date3').datepicker({
       format: 'dd/mm/yyyy',
       todayBtn: "linked", // in conflitto con startDate
       endDate:today,
-      startDate:week_before,
+      startDate:startDate,
       language:'it', 
-      autoclose: true
+      autoclose: true,
+      orientation: 'bottom', // non funziona.. aggiungo opzione sotto 
+      container: 'body'
   });
+
+// per spostarlo sotto
+$('#js-date3').on('show', function () {
+
+    const dp = $(this).data('datepicker');
+    const inputOffset = $(this).offset();
+
+    dp.picker.css({
+        top: inputOffset.top + $(this).outerHeight()
+    });
+});
 
 
 

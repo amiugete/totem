@@ -32,7 +32,8 @@ if(!$conn_hub) {
 } else {
  
     
-$query0="select cr.sportello, 
+$query0="select cr.id, 
+cr.sportello, 
 mi.descrizione, 
 mi.targa,
 mi.tipo_carburante ,
@@ -54,6 +55,7 @@ left join servizi.mail_ut mu1 on mu1.id_uo  = mi.id_uo
 from totem.elenco_sedi es 
 where es.cod_sede_old is not null) es on es.cod_sede_old = mi.id_sede_presa_serv */
 where cr.datalav >= to_date($1, 'DD/MM/YYYY')
+and cr.invalidato is not true
 and 
 (cr.id_ut::int = ANY(string_to_array($2, ',')::int[])
 or 
@@ -61,6 +63,7 @@ mi.id_uo::int = ANY(string_to_array($2, ',')::int[])
 )
 union all
 select 
+null as id,
 r.veicolo::int::text as sportello,
 mi.descrizione, 
 mi.targa,
@@ -91,7 +94,7 @@ where es.cod_sede_old is not null) es on es.cod_sede_old = mi.id_sede_presa_serv
 where r.datalav >= to_date($1, 'DD/MM/YYYY')
 and 
 (mi.id_uo::int = ANY(string_to_array($2, ',')::int[]))
-order by datalav 
+order by datalav, id
             ";
 
 

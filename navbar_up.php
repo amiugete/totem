@@ -6,6 +6,8 @@ $giorni_indietro=intval($_ENV['GIORNI_INDIETRO_CONS']) ?? 7;
 
 $giorni_indietro_reg=intval($_ENV['GIORNI_INDIETRO_REG']) ?? 31;
 
+$start_carburanti = $_ENV['START_CARBURANTI'];
+
 //require_once('./check_utente.php');
 
 require_once 'carica_env.php';
