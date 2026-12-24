@@ -2,7 +2,9 @@
 require_once __DIR__ . '/includes/session_check.php';
 
 # definisco quanto andare indietro con i giorni
-$giorni_indietro=intval($_ENV['GIORNI_INDIETRO']) ?? 7;
+$giorni_indietro=intval($_ENV['GIORNI_INDIETRO_CONS']) ?? 7;
+
+$giorni_indietro_reg=intval($_ENV['GIORNI_INDIETRO_REG']) ?? 31;
 
 //require_once('./check_utente.php');
 

@@ -56,7 +56,6 @@ require_once 'conn_ok.php';
 
 
 
-
 ?> 
 
 
@@ -496,7 +495,7 @@ require('./footer.php');
 <script type="text/javascript">
  var today = new Date();
  var week_before=new Date();
- week_before.setDate(week_before.getDate() - <?php echo intval($giorni_indietro);?>);
+ week_before.setDate(week_before.getDate() - <?php echo intval($giorni_indietro_reg);?>);
 $('#js-date3').datepicker({
       format: 'dd/mm/yyyy',
       todayBtn: "linked", // in conflitto con startDate
@@ -517,7 +516,7 @@ function aggiornaBottoniNavigazione() {
 
 
   var week_before=new Date();
-  week_before.setDate(week_before.getDate() - <?php echo intval($giorni_indietro);?>);
+  week_before.setDate(week_before.getDate() - <?php echo intval($giorni_indietro_reg);?>);
   // azzera ore per confronto solo giorno/mese/anno
   current.setHours(0, 0, 0, 0);
   today.setHours(0, 0, 0, 0);
